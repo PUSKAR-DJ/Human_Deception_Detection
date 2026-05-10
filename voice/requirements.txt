@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+websockets
+numpy
+scipy
+webrtcvad
+opensmile
+requests
+librosa
+python-multipart
+sounddevice
+# For webrtcvad on Windows, sometimes pre-built binaries are needed, but we'll try standard install first.

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lie Detector</title>
+    <link rel="icon" type="image/png" href="image.png">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* General Styles */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f2f5;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .dashboard-container {
+            text-align: center;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            width: 90%;
+            max-width: 900px;
+        }
+
+        h1 {
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        h2 {
+            color: #444;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+        }
+
+        /* Metric Cards */
+        .metric-group {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .metric {
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 150px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            flex: 1;
+            text-align: center;
+        }
+
+        .metric h3 {
+            margin: 0 0 10px 0;
+            font-size: 1em;
+            color: #666;
+        }
+
+        .metric p {
+            margin: 0;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .metric small {
+            font-size: 0.5em;
+            color: #888;
+        }
+
+        /* Specific Card Colors */
+        .audio-card {
+            background-color: #e3f2fd;
+            border-left: 5px solid #2196f3;
+        }
+
+        /* Blue */
+        .video-card {
+            background-color: #fff3e0;
+            border-left: 5px solid #ff9800;
+        }
+
+        /* Orange */
+        .pulse-card {
+            background-color: #ffebee;
+            border-left: 5px solid #e91e63;
+        }
+
+        /* Pink */
+
+        /* Deception Meter */
+        .meter-box {
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .linear-meter {
+            height: 40px;
+            background: #eee;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .meter-progress {
+            height: 100%;
+            width: 0%;
+            border-radius: 20px;
+            transition: width 0.5s ease, background-color 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .meter-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .true-label {
+            color: #009688;
+        }
+
+        .false-label {
+            color: #d81b60;
+        }
+
+        #final-status {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        /* Chart */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .timestamp {
+            font-size: 0.8em;
+            color: #999;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Main Deception Status -->
+    <div class="dashboard-container">
+        <h1>Deception Detection Output</h1>
+        <p id="final-status">-- Initializing --</p>
+
+        <div class="meter-box">
+            <div class="linear-meter">
+                <div class="meter-progress" id="meter-progress">
+                    <span id="score-label">0%</span>
+                </div>
+            </div>
+            <div class="meter-labels">
+                <span class="true-label">TRUTHFUL</span>
+                <span class="false-label">DECEPTIVE</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trend Graph -->
+    <div class="dashboard-container">
+        <h2>Deception Trend (Last 10 Readings)</h2>
+        <div class="chart-container">
+            <canvas id="trendChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Individual Sources -->
+    <div class="dashboard-container">
+        <h2>Real-Time Data Sources</h2>
+        <div class="metric-group">
+            <div class="metric audio-card">
+                <h3>Audio Model</h3>
+                <p id="audio-score">--</p>
+                <div class="timestamp" id="audio-time">Waiting...</div>
+            </div>
+            <div class="metric video-card">
+                <h3>Emotion Model</h3>
+                <p id="video-score">--</p>
+                <div class="timestamp" id="video-time">Waiting...</div>
+            </div>
+            <div class="metric pulse-card">
+                <h3>Pulse (ESP32)</h3>
+                <p><span id="bpm-value">--</span> <small>BPM</small></p>
+                <div class="timestamp">Base: <span id="bpm-base">--</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "/data";
+
+        // --- CHART SETUP ---
+        const ctx = document.getElementById('trendChart').getContext('2d');
+        const trendChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [], // Timestamps
+                datasets: [{
+                    label: 'Deception Score',
+                    data: [],
+                    borderColor: '#673ab7',
+                    backgroundColor: 'rgba(103, 58, 183, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 100 },
+                    x: { display: true }
+                },
+                animation: { duration: 0 } // Disable animation for real-time feel
+            }
+        });
+
+        // --- HELPER: Color Interpolation ---
+        function getColorForScore(score) {
+            // green(120) -> red(0)
+            const hue = (100 - score) * 1.2;
+            return `hsl(${hue}, 80%, 45%)`;
+        }
+
+        // --- FETCH DATA LOOP ---
+        async function fetchData() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+
+                const { latest, deception } = data;
+
+                // 1. Update Metrics
+                document.getElementById('audio-score').textContent = latest.audio.score || '--';
+                document.getElementById('audio-time').textContent = latest.audio.timestamp ?
+                    new Date(latest.audio.timestamp).toLocaleTimeString() : 'No Data';
+
+                document.getElementById('video-score').textContent = latest.emotion.score || '--';
+                document.getElementById('video-time').textContent = latest.emotion.timestamp ?
+                    new Date(latest.emotion.timestamp).toLocaleTimeString() : 'No Data';
+
+                document.getElementById('bpm-value').textContent = latest.pulse.bpm || '--';
+                document.getElementById('bpm-base').textContent = latest.bpmBaseline ? latest.bpmBaseline.toFixed(1) : '--';
+
+                // 2. Update Main Meter & Status
+                const score = deception.score;
+                const progressBar = document.getElementById('meter-progress');
+                const statusText = document.getElementById('final-status');
+
+                progressBar.style.width = `${score}%`;
+                progressBar.style.backgroundColor = getColorForScore(score);
+                document.getElementById('score-label').textContent = `${score}%`;
+
+                statusText.textContent = deception.status;
+                if (score >= 75) statusText.style.color = '#d81b60';
+                else if (score >= 40) statusText.style.color = '#ff9800';
+                else statusText.style.color = '#009688';
+
+                // 3. Update Chart
+                const history = deception.history || [];
+                trendChart.data.labels = history.map(h => h.timestamp);
+                trendChart.data.datasets[0].data = history.map(h => h.score);
+                trendChart.update();
+
+            } catch (error) {
+                console.error("Error fetching data:", error);
+            }
+        }
+
+        // Poll every 1 second
+        setInterval(fetchData, 1000);
+        fetchData(); // Initial call
+    </script>
+</body>
+
+</html>

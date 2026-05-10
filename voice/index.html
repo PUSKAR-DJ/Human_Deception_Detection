@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Analysis Module</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls {
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #startBtn {
+            background: #28a745;
+            color: white;
+            border: none;
+        }
+
+        #stopBtn {
+            background: #dc3545;
+            color: white;
+            border: none;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .metric-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .status {
+            margin-top: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Voice Analysis Module</h1>
+        <div class="status" id="status" style="text-align: center; margin-bottom: 20px; font-weight: bold;">
+            Connecting...</div>
+
+        <h2>Live Metrics</h2>
+        <div class="metrics">
+            <div class="metric-card">
+                <div>Stress Score</div>
+                <div class="metric-value" id="stressScore">0.00</div>
+            </div>
+            <div class="metric-card">
+                <div>Confidence Score</div>
+                <div class="metric-value" id="confidenceScore">0.00</div>
+            </div>
+            <div class="metric-card">
+                <div>Pitch Variance</div>
+                <div class="metric-value" id="pitchVar">0.00</div>
+            </div>
+            <div class="metric-card">
+                <div>Pause Duration (s)</div>
+                <div class="metric-value" id="pauseDur">0.00</div>
+            </div>
+            <div class="metric-card">
+                <div>Speaking</div>
+                <div class="metric-value" id="isSpeaking">False</div>
+            </div>
+        </div>
+    </div>
+    <script src="recorder.js"></script>
+</body>
+
+</html>
