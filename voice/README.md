@@ -17,58 +17,178 @@ It captures live audio directly from the server's microphone, processes it using
 
 ## Infrastructure
 
-*   **Language**: Python 3.8+
-*   **Web Framework**: FastAPI (High-performance ASGI framework)
-*   **Audio Capture**: `sounddevice` (Cross-platform audio I/O)
-*   **Feature Extraction**: `opensmile` (SOTA speech feature extraction)
-*   **Communication**: WebSockets (Real-time broadcast)
+- **Language**: Python 3.11.9
+- **Web Framework**: FastAPI (High-performance ASGI framework)
+- **Audio Capture**: `sounddevice` (Cross-platform audio I/O)
+- **Feature Extraction**: `opensmile` (SOTA speech feature extraction)
+- **Communication**: WebSockets (Real-time broadcast)
 
 ## File Structure
 
 ```
-voice module/
+voice/
 ├── app/
 │   ├── main.py          # FastAPI application & server-side audio capture logic
 │   ├── models.py        # Pydantic data models for analysis results
 │   ├── processor.py     # Core audio processing (VAD, OpenSMILE)
 ├── client/
 │   ├── index.html       # Passive dashboard for visualizing metrics
-│   ├── recorder.js      # WebSocket client logic (display only)
+│   ├── recorder.js     # WebSocket client logic (display only)
 ├── opensmile/           # OpenSMILE binaries and config
-├── venv/                # Python virtual environment
+├── .venv/               # Python virtual environment (you create this)
 ├── requirements.txt     # Python dependencies
 ├── start.py             # Entry point script
 └── README.md            # Project documentation
 ```
 
-## Setup & Running
+---
 
-### 1. Prerequisites
-- Python 3.8 or higher.
-- A working microphone connected to the machine running the server.
+## Setup Guide (Windows)
 
-### 2. Install Dependencies
-```bash
-pip install -r requirements.txt
+### Step 1: Install Python 3.11.9
+
+If you don't have Python 3.11.9 installed:
+
+1. Download Python 3.11.9 from [python.org](https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe)
+2. Run the installer
+3. **Important**: Check "Add Python to PATH" during installation
+4. Click "Install Now"
+
+To verify installation:
+```powershell
+py -3.11 --version
 ```
-*Note: `sounddevice` requires PortAudio, which is usually installed automatically with the wheel on Windows/macOS/Linux.*
+Should output: `Python 3.11.9`
 
-### 3. Start the Server
-Run the startup script:
-```bash
+---
+
+### Step 2: Create Virtual Environment
+
+Open PowerShell in the project folder (`D:\GIT\Project 40\voice`) and run:
+
+```powershell
+py -3.11 -m venv .venv
+```
+
+This creates a Python 3.11.9 virtual environment in the `.venv` folder.
+
+---
+
+### Step 3: Activate the Virtual Environment
+
+```powershell
+# PowerShell
+.\venv\Scripts\Activate.ps1
+
+# CMD
+venv\Scripts\activate.bat
+```
+
+When activated, you'll see `(.venv)` at the start of your prompt.
+
+---
+
+### Step 4: Install Dependencies
+
+With the venv activated, run:
+
+```powershell
+pip install --only-binary=:all: -r requirements.txt
+```
+
+> **Note:** The `--only-binary=:all:` flag forces pip to use pre-built wheels, avoiding compilation errors on Windows. This is required for packages like `webrtcvad-wheels`.
+
+You should see `Successfully installed ...` when complete.
+
+---
+
+### Step 5: Verify Installation
+
+```powershell
+python --version
+python -c "import fastapi, uvicorn, websockets, numpy, scipy, webrtcvad, librosa, sounddevice; print('All imports OK')"
+```
+
+Expected output:
+```
+Python 3.11.9
+All imports OK
+```
+
+---
+
+### Step 6: Run the Server
+
+```powershell
 python start.py
 ```
-You should see output indicating the server has started and the microphone is recording:
+
+You should see output like:
 ```
-INFO:app.main:Server microphone recording started successfully.
-INFO:app.main:Starting audio processing and broadcast loop...
+Starting Voice Analysis Module Server...
+Access the test client at http://127.0.0.1:8000/static/index.html
+INFO:     Started server process [PID]
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000
 ```
 
-### 4. View the Dashboard
-Open `client/index.html` in your web browser.
-- It will automatically connect to `ws://localhost:8000/api/audio`.
-- You will see "Connected" status.
-- Speak into the server's microphone to see the metrics update in real-time.
+---
+
+### Step 7: View the Dashboard
+
+1. Open your web browser
+2. Go to `http://127.0.0.1:8000/static/index.html`
+3. You should see "Connected" status
+4. Speak into the server's microphone to see real-time metrics
+
+---
+
+## Troubleshooting
+
+### "pip is not recognized" or "python is not recognized"
+
+- Make sure you activated the venv: `.\.venv\Scripts\Activate.ps1`
+- Or use full path: `D:\GIT\Project 40\voice\.venv\Scripts\python.exe`
+
+### "No matching distribution found for webrtcvad"
+
+- Use the `webrtcvad-wheels` package instead (already updated in requirements.txt)
+- Always use `--only-binary=:all:` flag
+
+### Microphone not working
+
+- Check Windows Privacy Settings → Microphone permissions
+- Ensure default microphone is set correctly in Windows sound settings
+
+### Port 8000 in use
+
+- Change port in `start.py` or kill the process using port 8000
+
+---
+
+## Quick Commands Reference
+
+```powershell
+# Create venv
+py -3.11 -m venv .venv
+
+# Activate (PowerShell)
+.\.venv\Scripts\Activate.ps1
+
+# Activate (CMD)
+venv\Scripts\activate.bat
+
+# Install dependencies
+pip install --only-binary=:all: -r requirements.txt
+
+# Run server
+python start.py
+
+# Deactivate venv
+deactivate
+```
+
+---
 
 ## Metrics Explained
 
@@ -78,8 +198,8 @@ The system provides several indicators to help assess the speaker's state.
 - **Range**: 0.00 to 1.00
 - **Meaning**: An estimated measure of physiological or emotional stress based on voice tension and intensity.
 - **Interpretation**:
-    - **Low (< 0.3)**: Calm, relaxed, possible monotone.
-    - **High (> 0.6)**: Stressed, anxious, or highly emotional.
+  - **Low (< 0.3)**: Calm, relaxed, possible monotone.
+  - **High (> 0.6)**: Stressed, anxious, or highly emotional.
 
 ### Confidence Score
 - **Range**: 0.00 to 1.00
@@ -90,8 +210,8 @@ The system provides several indicators to help assess the speaker's state.
 - **Unit**: Hz (normalized)
 - **Meaning**: How much the pitch (fundamental frequency) fluctuates during speech.
 - **Interpretation**:
-    - **Very Low (e.g., 0.01)**: Monotone, robotic, or "flat" affect. Often associated with boredom or controlled deception.
-    - **High**: Expressive, dynamic, or shaky voice.
+  - **Very Low (e.g., 0.01)**: Monotone, robotic, or "flat" affect. Often associated with boredom or controlled deception.
+  - **High**: Expressive, dynamic, or shaky voice.
 
 ### Inter-Response Time (Pause Duration)
 - **Unit**: Seconds

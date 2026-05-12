@@ -3,10 +3,8 @@ uvicorn
 websockets
 numpy
 scipy
-webrtcvad
-opensmile
+webrtcvad-wheels
 requests
 librosa
 python-multipart
 sounddevice
-# For webrtcvad on Windows, sometimes pre-built binaries are needed, but we'll try standard install first.

@@ -7,9 +7,9 @@
 MAX30105 particleSensor;
 
 // --- WiFi and Server Configuration ---
-const char* ssid = "PSDJ";                                       // Your WiFi SSID
-const char* password = "flyinthesky";                            // Your WiFi Password
-const char* serverName = "http://10.189.18.50:5000/api/pulse";  // New dedicated BPM endpoint
+const char* ssid = "<ssid>";                                       // Your WiFi SSID
+const char* password = "<password>";                            // Your WiFi Password
+const char* serverName = "http://<ipconfigIP>:5000/api/pulse";  // New dedicated BPM endpoint
 // -------------------------------------
 
 // --- BPM Calculation Globals ---
