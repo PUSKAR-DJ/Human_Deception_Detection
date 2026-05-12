@@ -32,7 +32,7 @@ The system fuses data from all three modalities and displays a **Deception Score
 ### Step 1: Start the Dashboard
 
 ```powershell
-cd D:\GIT\Project 40\dashboard
+cd D:\GIT\Human_Deception_Detection\dashboard
 npm install
 npm run dev
 ```
@@ -41,7 +41,7 @@ Server runs at **http://localhost:5000**
 ### Step 2: Start Voice Module
 
 ```powershell
-cd D:\GIT\Project 40\voice
+cd D:\GIT\Human_Deception_Detection\voice
 .\.venv\Scripts\Activate.ps1
 python start.py
 ```
@@ -50,7 +50,7 @@ Voice server runs at **http://localhost:8000**
 ### Step 3: Run Video Module
 
 ```powershell
-cd D:\GIT\Project 40\video
+cd D:\GIT\Human_Deception_Detection\video
 .\lie_detection\Scripts\Activate.ps1
 jupyter notebook
 # Open emotion_detection.ipynb and run cells
@@ -71,7 +71,7 @@ Open **http://localhost:5000** in your browser.
 ## 📂 Project Structure
 
 ```
-Project 40/
+Human_Deception_Detection/
 ├── dashboard/              # Central server + web UI
 │   └── server.js           # Receives data, calculates scores
 ├── voice/                  # Voice analysis module

@@ -42,7 +42,7 @@ Output: `Python 3.11.9`
 
 ### Step 2: Create Virtual Environment
 
-Open PowerShell in `D:\GIT\Project 40\video`:
+Open PowerShell in `D:\GIT\Human_Deception_Detection\video`:
 
 ```powershell
 py -3.11 -m venv lie_detection

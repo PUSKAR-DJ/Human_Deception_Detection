@@ -23,7 +23,7 @@ npm --version
 
 Open PowerShell in the project folder:
 ```powershell
-cd D:\GIT\Project 40\dashboard
+cd D:\GIT\Human_Deception_Detection\dashboard
 ```
 
 ### Step 2: Install Dependencies
@@ -72,7 +72,7 @@ http://localhost:5000
 
 ```powershell
 # Navigate to project
-cd D:\GIT\Project 40\dashboard
+cd D:\GIT\Human_Deception_Detection\dashboard
 
 # Install dependencies
 npm install

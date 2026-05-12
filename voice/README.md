@@ -64,7 +64,7 @@ Should output: `Python 3.11.9`
 
 ### Step 2: Create Virtual Environment
 
-Open PowerShell in the project folder (`D:\GIT\Project 40\voice`) and run:
+Open PowerShell in the project folder (`D:\GIT\Human_Deception_Detection\voice`) and run:
 
 ```powershell
 py -3.11 -m venv .venv
@@ -148,7 +148,7 @@ INFO:     Uvicorn running on http://127.0.0.1:8000
 ### "pip is not recognized" or "python is not recognized"
 
 - Make sure you activated the venv: `.\.venv\Scripts\Activate.ps1`
-- Or use full path: `D:\GIT\Project 40\voice\.venv\Scripts\python.exe`
+- Or use full path: `D:\GIT\Human_Deception_Detection\voice\.venv\Scripts\python.exe`
 
 ### "No matching distribution found for webrtcvad"
 

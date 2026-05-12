@@ -126,7 +126,7 @@ Go to **Sketch → Include Library → Manage Libraries** and install:
 
 Make sure the dashboard is running:
 ```powershell
-cd D:\GIT\Project 40\dashboard
+cd D:\GIT\Human_Deception_Detection\dashboard
 npm run dev
 ```
 
