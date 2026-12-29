@@ -1,3 +1,7 @@
+![Multimodal Human Deception Detection](./deception_banner.jpg)
+
+
+
 # Non-Invasive Multimodal Deception Detection System
 
 A real-time deception detection system that analyzes facial expressions, voice acoustics, and physiological signals to compute a unified deception likelihood score.
